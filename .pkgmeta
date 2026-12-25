@@ -8,5 +8,6 @@ ignore:
     - .vscode/*
     - .pkgmeta
     - README.md
+    - docs/*
     - icon.png
         tag: latest

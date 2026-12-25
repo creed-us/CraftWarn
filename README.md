@@ -1,5 +1,7 @@
 # CraftWarn
 
+![CraftWarn logo: a warning triangle with an exclamation mark standing on an anvil.](https://raw.githubusercontent.com/creed-us/CraftWarn/main/docs/logo-with-name.png)
+
 An addon for patrons that remembers the last recipe you opened, and warns you when the item you're looking at doesn't match your spec's primary stat or your class armor type.
 
 ---
