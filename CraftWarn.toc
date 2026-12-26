@@ -4,6 +4,7 @@
 ## Author: Mysticae-Proudmoore
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\CraftWarn\Media\Icon.tga
+## Category: Professions
 ## X-Curse-Project-ID: 1485782
 ## SavedVariables: CraftWarnDB
 
