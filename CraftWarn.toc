@@ -1,21 +1,26 @@
-## Interface: 120100
+## Interface: 120107
 ## Title: CraftWarn
-## Notes: An addon to remember your most previous item & warn you if an item doesn't have your spec's primary stat.
+## Notes: Reopens your last crafting order and warns you when an item doesn't suit your class or spec.
 ## Author: Mysticae-Proudmoore
 ## Version: @project-version@
-## IconTexture: Interface\AddOns\CraftWarn\icon
+## IconTexture: Interface\AddOns\CraftWarn\Media\Icon.tga
 ## X-Curse-Project-ID: 1485782
 ## SavedVariables: CraftWarnDB
 
-Constants.lua
-Utilities.lua
-Embellishment.lua
-ItemAnalysis.lua
-EmbellishmentWarning.lua
-WarningsUI.lua
-Warnings.lua
-OrderContext.lua
-CustomerOrdersHooks.lua
-Core.lua
-Options.lua
-ChatCommands.lua
+Core\Constants.lua
+Locales\enUS.lua
+Core\Settings.lua
+
+Items\ItemAnalysis.lua
+Items\Embellishment.lua
+Items\EmbellishmentWarning.lua
+
+UI\Rows.lua
+Orders\Warnings.lua
+Orders\LastRecipe.lua
+
+UI\Preview.lua
+UI\Window.lua
+UI\GameOptions.lua
+
+Core\Addon.lua

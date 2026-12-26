@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="CraftWarn icon: a warning triangle with an exclamation mark standing on an anvil">
-<path fill="#000000" d="M230.5 90.3 A29 29 0 0 1 281.5 90.3 L439.5 384.3 A29 29 0 0 1 414 427 H98 A29 29 0 0 1 72.5 384.3 Z"></path><path fill="#FF9433" fill-rule="evenodd" d="M217.2 83.2 A44 44 0 0 1 294.8 83.2 L452.8 377.2 A44 44 0 0 1 414 442 H98 A44 44 0 0 1 59.2 377.2 Z M243.7 97.4 L85.7 391.4 A14 14 0 0 0 98 412 H414 A14 14 0 0 0 426.3 391.4 L268.3 97.4 A14 14 0 0 0 243.7 97.4 Z"></path>
-<path fill="#F0F5F9" d="M233 188 Q233 178 243 178 H269 Q279 178 279 188 L272 264 Q271 274 261 274 H251 Q241 274 240 264 Z"></path>
-<path fill="#F0F5F9" d="M166 292 H340 V318 H318 Q290 322 290 346 Q292 362 316 366 Q324 368 324 376 V390 H196 V376 Q196 368 204 366 Q228 362 230 346 Q230 334 218 330 Q178 324 166 292 Z"></path>
-</svg>

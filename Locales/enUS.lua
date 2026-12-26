@@ -1,0 +1,65 @@
+local CW = CraftWarn
+
+--- Texts on the order form and in the chat.
+CW.TEXT = {
+	title = "CraftWarn",
+	loadedMessage = "%s loaded. Type /cwarn for the options.",
+	lastRecipe = "Last Recipe",
+
+	unknown = "Unknown",
+	noStat = "No Stat",
+	noStatTooltip = "This item has no primary stat.",
+	statProc = "Stat Proc",
+	statProcTooltip = "The stat comes from an effect. Check if it suits your spec.",
+	statMatchTooltip = "Matches your spec.",
+	statMismatchTooltip = "Your spec uses %s.",
+	armorMatchTooltip = "Matches your class.",
+	armorMismatchTooltip = "Your class wears %s.",
+	universal = "Universal",
+	universalTooltip = "Any class can use this.",
+	embellished = "Embellished %d/2",
+	embellishedInBags = " (+%d in Bags)",
+	embellishedTooltip = "Embellished items you would have equipped.",
+	embellishedReplacedTooltip = "Replaces the one you have equipped.",
+	embellishedCappedTooltip = "You already have 2 equipped. Take one off to wear this.",
+	embellishedCountTooltip = "Embellished items you have equipped.",
+	embellishmentRemoved = "Embellishment Removed",
+	embellishmentRemovedTooltip = "Your equipped item would lose its embellishment.",
+}
+
+--- Texts in the options.
+CW.OPTIONS_TEXT = {
+	preview = "Preview",
+	chest = "%s Chest",
+	ring = "Ring",
+	showsNothing = "Shows Nothing",
+	primaryStat = "Primary Stat",
+	armorType = "Armor Type",
+	wrong = "Wrong",
+	right = "Right",
+	none = "None",
+	wrongStat = "Wrong Primary Stat",
+	rightStat = "Right Primary Stat",
+	noStatOrArmor = "No Primary Stat or Armor Type",
+	wrongArmor = "Wrong Armor Type",
+	rightArmor = "Right Armor Type",
+	embellished = "Embellished Items",
+	embellishedTooltip = "How many you have equipped and in your bags.",
+	reopen = "Reopen Last Recipe",
+	reopenTooltip = "With your reagents, commission and note.",
+	notAfterBack = "Not After Going Back",
+	notAfterPlacing = "Not After Placing an Order",
+	reset = "Reset Options",
+	confirmReset = "Reset all options of CraftWarn?",
+
+	menu = "Options",
+	window = "Window",
+	size = "Size: %d%%",
+	rememberPosition = "Remember Position",
+	lockPosition = "Lock Position",
+	chat = "Chat",
+	startupMessage = "Startup Message",
+
+	openText = "The options are in a window of their own. You can also type /cwarn.",
+	open = "Open Options",
+}

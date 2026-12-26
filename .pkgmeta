@@ -1,13 +1,12 @@
 package-as: CraftWarn
 
+manual-changelog:
+    filename: CHANGELOG.md
+    markup-type: markdown
+
 ignore:
-    - .github/*
-    - .git/*
-    - .gitignore
-    - .gitattributes
-    - .vscode/*
-    - .pkgmeta
+    - tests
     - README.md
-    - docs/*
-    - icon.png
-        tag: latest
+    - CHANGELOG.md
+    - LICENSE
+    - Media/*.png
