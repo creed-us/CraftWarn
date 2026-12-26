@@ -2,7 +2,7 @@
 
 local Items = {}
 
-local WEAPON, ARMOR = 2, 4
+local WEAPON, ARMOR, PROFESSION = 2, 4, 19
 local CLOTH, PLATE, SHIELD = 1, 4, 6
 
 Items.ROBE = 11 -- cloth, Intellect
@@ -15,7 +15,10 @@ Items.TRINKET = 17 -- Strength from an effect
 Items.SHIELD = 18
 Items.BELT = 19 -- plate, no primary stat
 Items.EMBELLISHED_BOOTS = 21 -- always embellished
-Items.UNIQUE_RING = 22 -- unique and embellished
+Items.TOOL = 23 -- for a profession
+-- Always embellished, but the order form's link doesn't say so.
+Items.UNIQUE_RING = 251513 -- Loa Worshiper's Band, also unique by itself
+Items.EMBELLISHED_BRACERS = 239657 -- Sunfire Bracers
 Items.ORE = 31 -- a reagent
 Items.EMBELLISHMENT = 32 -- a reagent that embellishes
 
@@ -51,6 +54,13 @@ function Items.Add(client)
 			limit = 512,
 		},
 		[Items.UNIQUE_RING] = { slot = "INVTYPE_FINGER", class = ARMOR, subclass = 0, isUnique = true },
+		[Items.EMBELLISHED_BRACERS] = {
+			slot = "INVTYPE_WRIST",
+			class = ARMOR,
+			subclass = CLOTH,
+			stats = intellect,
+		},
+		[Items.TOOL] = { slot = "INVTYPE_PROFESSION_TOOL", class = PROFESSION, subclass = 0 },
 		[Items.EMBELLISHMENT] = { addsBonus = Items.EMBELLISHED_BONUS },
 	}
 	for itemID, item in pairs(client.items) do
@@ -58,7 +68,6 @@ function Items.Add(client)
 			client.recipes[itemID] = { item = itemID }
 		end
 	end
-	client.recipes[Items.UNIQUE_RING].bonuses = { 1, Items.EMBELLISHED_BONUS }
 	client.recipes[Items.BREASTPLATE].reagents = {
 		{ itemID = Items.ORE, quantity = 5 },
 		{ itemID = Items.EMBELLISHMENT, quantity = 1, isOptional = true },

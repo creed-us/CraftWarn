@@ -161,12 +161,12 @@ function M.Add(client, Link)
 			return client.counts[reagent.itemID] or 0
 		end,
 	}
-	-- The item is a link with the bonuses of the recipe and of the chosen reagents.
+	-- The item is a link with the bonuses of the chosen reagents. Bonuses that an item always has are missing in it.
 	C_TradeSkillUI = {
 		GetRecipeOutputItemData = function(spellID, reagents)
 			client.outputs = (client.outputs or 0) + 1
 			local recipe = client.recipes[spellID]
-			local bonuses = { unpack(recipe.bonuses or {}) }
+			local bonuses = {}
 			for _, info in ipairs(reagents or {}) do
 				local bonus = client.items[info.reagent.itemID] and client.items[info.reagent.itemID].addsBonus
 				bonuses[#bonuses + 1] = bonus

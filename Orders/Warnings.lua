@@ -33,40 +33,50 @@ local function ReplacesEmbellished(form)
 	return itemLink ~= nil and CW.IsEmbellished(itemLink)
 end
 
---- Returns the rows for the order that the player is writing. Orders that were already placed have none.
-local function BuildRows(form)
-	local order = form.order
-	if not order or order.orderID or not order.spellID or not form.transaction then
-		return {}
+--- Returns the row about embellished items, or nil if the order doesn't change how many the player has.
+local function BuildEmbellishedRow(form, itemLink)
+	if not CW.db.enableEmbellishmentInfo then
+		return nil
 	end
-	local itemLink = GetOutputLink(form)
+	local replacesOne = ReplacesEmbellished(form)
+	if CW.IsEmbellished(itemLink) then
+		local equipped, inBags = CW.CountEmbellished()
+		return CW.BuildEmbellishedRow(equipped, inBags, replacesOne)
+	elseif replacesOne then
+		return CW.BuildEmbellishmentRemovedRow()
+	end
+	return nil
+end
+
+--- Asks the game once to load an item.
+local function RequestItem(itemLink)
+	local itemID = C_Item.GetItemInfoInstant(itemLink)
+	if not requested[itemID] then
+		requested[itemID] = true
+		C_Item.RequestLoadItemDataByID(itemLink)
+	end
+end
+
+--- Returns whether the player is writing an order. Orders that were already placed are only looked at.
+local function IsWriting(form)
+	local order = form.order
+	return order and not order.orderID and order.spellID and form.transaction
+end
+
+--- Shows the rows for the order, or none.
+local function Update(form)
+	local itemLink = IsWriting(form) and GetOutputLink(form)
 	local item = itemLink and CW.AnalyzeItem(itemLink)
 	if not item then
-		return {}
+		ShowRows({})
+		return
 	end
 
 	tooltipID = item.tooltipID
 	if not item.stats then
-		local itemID = C_Item.GetItemInfoInstant(itemLink)
-		if not requested[itemID] then
-			requested[itemID] = true
-			C_Item.RequestLoadItemDataByID(itemLink)
-		end
+		RequestItem(itemLink)
 	end
-
-	local rows = {}
-	local equipped, inBags = CW.CountEmbellished()
-	-- Leaves no gaps for rows that show nothing.
-	for _, row in ipairs({
-		CW.BuildStatRow(item) or false,
-		CW.BuildArmorRow(item) or false,
-		CW.BuildEmbellishedRow(equipped, inBags, CW.IsEmbellished(itemLink), ReplacesEmbellished(form)) or false,
-	}) do
-		if row then
-			rows[#rows + 1] = row
-		end
-	end
-	return rows
+	ShowRows(CW.CollectRows(CW.BuildStatRow(item), CW.BuildArmorRow(item), BuildEmbellishedRow(form, itemLink)))
 end
 
 --- Updates the rows in the next frame. The form often changes several times in a row.
@@ -79,7 +89,7 @@ function CW:QueueRefresh()
 		isQueued = false
 		local form = GetForm()
 		if form then
-			ShowRows(BuildRows(form))
+			Update(form)
 		end
 	end)
 end

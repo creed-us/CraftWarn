@@ -60,12 +60,19 @@ function TestEmbellishment:testCountsEquippedItems()
 end
 
 function TestEmbellishment:testCountsUniqueRings()
-	-- The game doesn't return a limit for them.
-	self.client.equipped[FINGER] = Embellished(Items.UNIQUE_RING)
+	-- The game doesn't return a limit for them. This one isn't always embellished, so only its link says that it is.
+	self.client.items[Items.RING].isUnique = true
+	self.client.equipped[FINGER] = Embellished(Items.RING)
 
 	lu.assertEquals(self:Rows(true), "Embellished 2/2")
-	self.client.PickRecipe(Items.UNIQUE_RING)
-	lu.assertEquals(self.client.Rows(), "Embellished 2/2")
+end
+
+function TestEmbellishment:testCountsItemsThatAreAlwaysEmbellished()
+	self:Open()
+	for _, recipe in ipairs({ Items.EMBELLISHED_BOOTS, Items.UNIQUE_RING, Items.EMBELLISHED_BRACERS }) do
+		self.client.PickRecipe(recipe)
+		lu.assertEquals(self.client.Rows(), "Embellished 1/2")
+	end
 end
 
 function TestEmbellishment:testWarnsAboutAThirdItem()
@@ -87,15 +94,21 @@ function TestEmbellishment:testCountsTheBags()
 	self.client.equipped[FEET] = Link(Items.EMBELLISHED_BOOTS)
 	self.client.bags = { Link(Items.ROBE), Embellished() }
 
-	lu.assertEquals(self:Rows(false), "Embellished 1/2 (+1 in Bags)")
 	lu.assertEquals(self:Rows(true), "Embellished 2/2 (+1 in Bags)")
+end
+
+function TestEmbellishment:testPlainItemsShowNothingAndLeaveTheBagsAlone()
+	self.client.equipped = { [FEET] = Link(Items.EMBELLISHED_BOOTS), [WRIST] = Embellished() }
+	self.client.bags = { Embellished() }
+
+	lu.assertEquals(self:Rows(false), "")
+	lu.assertEquals(self.client.scans, 0)
 end
 
 function TestEmbellishment:testOutdoorItemsHaveALimitOfTheirOwn()
 	self.client.equipped[FEET] = Link(Items.BREASTPLATE, Items.OUTDOOR_BONUS)
 	self.client.bags = { Link(Items.BREASTPLATE, Items.OUTDOOR_BONUS) }
 
-	lu.assertEquals(self:Rows(false), "")
 	lu.assertEquals(self:Rows(true), "Embellished 1/2")
 end
 
@@ -178,7 +191,10 @@ end
 function TestEmbellishment:testCanBeTurnedOff()
 	self:Rows(true)
 	CraftWarn:SetOption("enableEmbellishmentInfo", false)
+	self.client.scans = 0
+	self.client.Fire("BAG_UPDATE_DELAYED")
 	self.client.RunTimers()
 
 	lu.assertEquals(self.client.Rows(), "")
+	lu.assertEquals(self.client.scans, 0)
 end

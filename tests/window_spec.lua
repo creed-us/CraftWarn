@@ -103,6 +103,22 @@ function TestWindow:testEveryOptionCanBeChanged()
 	lu.assertEquals(#seen, 9)
 end
 
+function TestWindow:testEveryCheckboxHasATextOrATooltip()
+	self:Open()
+	for key, checkbox in pairs(self.window.checkboxes) do
+		GameTooltip.lines = nil
+		Widgets.Fire(checkbox, "OnEnter")
+		local label = checkbox.Text:GetText()
+		lu.assertNotNil(label or GameTooltip.lines, key)
+		if label then
+			-- The text can be clicked too.
+			lu.assertTrue(checkbox.hitRectInsets[2] <= -checkbox.Text:GetStringWidth(), key)
+		end
+	end
+	Widgets.Fire(self.window.checkboxes.autoOpenLastRecipe, "OnEnter")
+	lu.assertEquals(GameTooltip.lines, { "Reopen Last Recipe", "With your reagents, commission and note." })
+end
+
 function TestWindow:testTheExceptionsShowWhileRecipesAreReopened()
 	self:Open()
 	local boxes = self.window.checkboxes

@@ -385,6 +385,18 @@ function Button:SetText(text)
 	self.label:SetText(text)
 end
 
+function Button:SetMotionScriptsWhileDisabled(isOn)
+	self.motionScriptsWhileDisabled = isOn
+end
+
+--- Points at the button like the player does. The game ignores this on a disabled button, unless it is told not to.
+function Button:PlayerPoints()
+	assert(self:IsVisible(), "the player can't see the button")
+	if self.isEnabled or self.motionScriptsWhileDisabled then
+		Fire(self, "OnEnter")
+	end
+end
+
 --- Clicks the button like the player does. The game doesn't have this function under this name.
 function Button:PlayerClicks()
 	assert(self:IsVisible(), "the player can't see the button")

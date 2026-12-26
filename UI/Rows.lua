@@ -29,6 +29,15 @@ local function NewRow(parent)
 	return row
 end
 
+--- Returns an array of rows without those that are nil, so that nothing leaves a gap.
+function CW.CollectRows(...)
+	local rows = {}
+	for index = 1, select("#", ...) do
+		rows[#rows + 1] = (select(index, ...))
+	end
+	return rows
+end
+
 --- Creates the rows below the top right corner of `holder`. Returns a function that shows an array of rows, see
 -- Items/ItemAnalysis.lua.
 function CW.NewRows(holder)

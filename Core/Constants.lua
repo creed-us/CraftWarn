@@ -35,11 +35,11 @@ CW.ROW_STYLES = {
 
 --- Primary stats by the number that the game uses for them. `key` is their name in C_Item.GetItemStats.
 CW.PRIMARY_STATS = {
-	[1] = { key = "ITEM_MOD_STRENGTH_SHORT", name = SPELL_STAT1_NAME },
-	[2] = { key = "ITEM_MOD_AGILITY_SHORT", name = SPELL_STAT2_NAME },
-	[4] = { key = "ITEM_MOD_INTELLECT_SHORT", name = SPELL_STAT4_NAME },
+	[LE_UNIT_STAT_STRENGTH] = { key = "ITEM_MOD_STRENGTH_SHORT", name = SPELL_STAT1_NAME },
+	[LE_UNIT_STAT_AGILITY] = { key = "ITEM_MOD_AGILITY_SHORT", name = SPELL_STAT2_NAME },
+	[LE_UNIT_STAT_INTELLECT] = { key = "ITEM_MOD_INTELLECT_SHORT", name = SPELL_STAT4_NAME },
 }
-CW.PRIMARY_STAT_ORDER = { 1, 2, 4 }
+CW.PRIMARY_STAT_ORDER = { LE_UNIT_STAT_STRENGTH, LE_UNIT_STAT_AGILITY, LE_UNIT_STAT_INTELLECT }
 
 local Armor = Enum.ItemArmorSubclass
 CW.ARMOR_BY_CLASS = {

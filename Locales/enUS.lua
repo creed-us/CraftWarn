@@ -5,6 +5,10 @@ CW.TEXT = {
 	title = "CraftWarn",
 	loadedMessage = "%s loaded. Type /cwarn for the options.",
 	lastRecipe = "Last Recipe",
+	noRecipe = "No recipe opened yet.",
+	orderSent = "The last order was already sent.",
+	recraftItemGone = "The item to recraft is gone or has changed.",
+	reagentsGone = "You no longer have the chosen reagents.",
 
 	unknown = "Unknown",
 	noStat = "No Stat",
@@ -22,7 +26,6 @@ CW.TEXT = {
 	embellishedTooltip = "Embellished items you would have equipped.",
 	embellishedReplacedTooltip = "Replaces the one you have equipped.",
 	embellishedCappedTooltip = "You already have 2 equipped. Take one off to wear this.",
-	embellishedCountTooltip = "Embellished items you have equipped.",
 	embellishmentRemoved = "Embellishment Removed",
 	embellishmentRemovedTooltip = "Your equipped item would lose its embellishment.",
 }

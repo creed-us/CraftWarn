@@ -230,11 +230,12 @@ local function AddPlayer(client)
 		_G["INVSLOT_" .. name] = index
 	end
 	NUM_BAG_SLOTS = 4
+	LE_UNIT_STAT_STRENGTH, LE_UNIT_STAT_AGILITY, LE_UNIT_STAT_INTELLECT = 1, 2, 4
 	SPELL_STAT1_NAME, SPELL_STAT2_NAME = client.words.Strength, client.words.Agility
 	SPELL_STAT4_NAME = client.words.Intellect
 	INVTYPE_FINGER, INVTYPE_TRINKET, INVTYPE_CLOAK = "Finger", "Trinket", "Back"
 	Enum = {
-		ItemClass = { Weapon = 2, Armor = 4 },
+		ItemClass = { Weapon = 2, Armor = 4, Profession = 19 },
 		ItemArmorSubclass = { Generic = 0, Cloth = 1, Leather = 2, Mail = 3, Plate = 4, Cosmetic = 5, Shield = 6 },
 		TooltipDataLineType = { FlavorText = 37 },
 		CraftingOrderResult = { Ok = 0, Aborted = 1 },
@@ -268,7 +269,7 @@ function M.New()
 		className = "Warrior",
 		stat = 1, -- the primary stat, or nil without a specialization
 		items = {}, -- [itemID] = { slot, class, subclass, stats, limit, isUnique, isLoading, tooltip }
-		recipes = {}, -- [spellID] = { item, bonuses, reagents }, see orders.lua
+		recipes = {}, -- [spellID] = { item, reagents }, see orders.lua
 		counts = {}, -- [itemID] = number of reagents that the player has
 		bags = {}, -- links
 		equipped = {}, -- [slot] = link
@@ -301,6 +302,14 @@ function M.New()
 			t[key] = nil
 		end
 		return t
+	end
+	tContains = function(t, value)
+		for _, other in pairs(t) do
+			if other == value then
+				return true
+			end
+		end
+		return false
 	end
 	strsplit = function(separator, text)
 		local parts = {}

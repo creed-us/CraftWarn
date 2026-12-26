@@ -21,9 +21,12 @@ local function HasEmbellishedBonus(itemLink)
 end
 
 function CW.IsEmbellished(itemLink)
+	local itemID = C_Item.GetItemInfoInstant(itemLink)
+	if CW.ALWAYS_EMBELLISHED[itemID] or HasEmbellishedBonus(itemLink) then
+		return true
+	end
 	local _, _, _, limit = C_Item.GetItemUniquenessByID(itemLink)
-	-- For rings that are also unique by themselves, the game doesn't return the limit.
-	return limit == EMBELLISHED_LIMIT or HasEmbellishedBonus(itemLink)
+	return limit == EMBELLISHED_LIMIT
 end
 
 local function Count()

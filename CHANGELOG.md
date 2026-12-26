@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.1
+
+- Fixed items that are always embellished, such as Loa Worshiper's Band and Sunfire Bracers, not being counted on the order form.
+- The embellished count now only shows for embellished items. Before, it also showed for others if you had one in your bags.
+- Profession tools no longer show "No Stat" or an embellished count.
+- The button for the last recipe now says why it is greyed out.
+
 ## 5.0.0
 
 - New options window with a preview for your character. Type `/cwarn` to open it. The commands for single options are gone.

@@ -6,6 +6,7 @@ local CW = CraftWarn
 -- has to be shown again. Never fill it in from here, not even with Blizzard's own functions: whatever they create while
 -- an addon calls them counts as made by the addon, and the game may then block the order or raise errors.
 
+local TEXT = CW.TEXT
 local BUTTON_SIZE = 32
 
 local frame -- ProfessionsCustomerOrdersFrame
@@ -40,21 +41,31 @@ end
 
 --- Returns whether the item to recraft is still there and unchanged.
 local function HasRecraftItem(itemGUID)
-	return leftBy ~= "placed"
-		and itemGUID ~= nil
-		and C_Item.IsItemGUIDInInventory(itemGUID)
-		and DescribeItem(itemGUID) == recraftItem
+	return itemGUID ~= nil and C_Item.IsItemGUIDInInventory(itemGUID) and DescribeItem(itemGUID) == recraftItem
 end
 
---- Returns whether the form has an order that the player can go on with.
-local function CanReopen()
+--- Returns why the player can't go on with the order in the form, or nil if nothing is in the way.
+local function FindObstacle()
 	local form = frame.Form
 	local order = form.order
 	-- Orders that were already placed have an ID.
-	if not order or order.orderID or not order.spellID or not form.transaction or form.pendingOrderPlacement then
-		return false
+	if order and (order.orderID or form.pendingOrderPlacement) then
+		return TEXT.orderSent
+	elseif not order or not order.spellID or not form.transaction then
+		return TEXT.noRecipe
+	elseif order.isRecraft and leftBy == "placed" then
+		return TEXT.orderSent
+	elseif order.isRecraft and not HasRecraftItem(form.recraftGUID) then
+		return TEXT.recraftItemGone
+	elseif not HasReagents(form.transaction) then
+		return TEXT.reagentsGone
 	end
-	return (not order.isRecraft or HasRecraftItem(form.recraftGUID)) and HasReagents(form.transaction)
+	return nil
+end
+
+--- Returns the item to recraft or the name of the recipe.
+local function GetName(form)
+	return form.recraftGUID and C_Item.GetItemLinkByGUID(form.recraftGUID) or C_Spell.GetSpellName(form.order.spellID)
 end
 
 local function Reopen()
@@ -68,14 +79,14 @@ local function ReopenByItself()
 		db.autoOpenLastRecipe
 		and not (db.forgetOnBack and leftBy == "back")
 		and not (db.forgetOnPlace and leftBy == "placed")
-		and CanReopen()
+		and not FindObstacle()
 	then
 		Reopen()
 	end
 end
 
 local function UpdateButton()
-	local canReopen = CanReopen()
+	local canReopen = not FindObstacle()
 	button:SetEnabled(canReopen)
 	button.Icon:SetDesaturated(not canReopen)
 end
@@ -88,20 +99,17 @@ local function AddButton()
 	button.Icon:SetAtlas("common-dropdown-icon-back")
 
 	button:SetScript("OnClick", function()
-		if CanReopen() then
-			Reopen()
-		else
+		if FindObstacle() then
 			UpdateButton()
+		else
+			Reopen()
 		end
 	end)
+	button:SetMotionScriptsWhileDisabled(true) -- so that the tooltip can say why the button is off
 	button:SetScript("OnEnter", function(self)
-		local form = frame.Form
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip_AddHighlightLine(GameTooltip, CW.TEXT.lastRecipe)
-		GameTooltip_AddNormalLine(
-			GameTooltip,
-			form.recraftGUID and C_Item.GetItemLinkByGUID(form.recraftGUID) or C_Spell.GetSpellName(form.order.spellID)
-		)
+		GameTooltip_AddHighlightLine(GameTooltip, TEXT.lastRecipe)
+		GameTooltip_AddNormalLine(GameTooltip, FindObstacle() or GetName(frame.Form))
 		GameTooltip:Show()
 	end)
 	button:SetScript("OnLeave", GameTooltip_Hide)

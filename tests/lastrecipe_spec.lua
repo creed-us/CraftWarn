@@ -253,16 +253,61 @@ function LastRecipe:testTheButtonReopensTheRecipe()
 	lu.assertEquals(self:Reopen(), Items.ROBE)
 end
 
+--- Returns what the button's tooltip says below its title.
+function LastRecipe:Tooltip()
+	GameTooltip.lines = nil
+	self:Button():PlayerPoints()
+	lu.assertEquals(GameTooltip.lines and GameTooltip.lines[1], "Last Recipe")
+	lu.assertEquals(#GameTooltip.lines, 2)
+	return GameTooltip.lines[2]
+end
+
 function LastRecipe:testTheButtonNamesTheRecipe()
 	self.client.PickRecipe(Items.ROBE)
 	self.client.GoBack()
-	Widgets.Fire(self:Button(), "OnEnter")
-	lu.assertEquals(GameTooltip.lines, { "Last Recipe", "Recipe " .. Items.ROBE })
+	lu.assertEquals(self:Tooltip(), "Recipe " .. Items.ROBE)
 
 	self:PickOwnChest()
 	self.client.GoBack()
-	Widgets.Fire(self:Button(), "OnEnter")
-	lu.assertEquals(GameTooltip.lines[2], self.client.owned.chest.link)
+	lu.assertEquals(self:Tooltip(), self.client.owned.chest.link)
+end
+
+function LastRecipe:testTheButtonSaysWhyItIsOff()
+	lu.assertEquals(self:Tooltip(), "No recipe opened yet.")
+
+	self.client.PickRecraft(nil)
+	self.client.GoBack()
+	lu.assertEquals(self:Tooltip(), "No recipe opened yet.")
+
+	self.client.ViewOrder(77, Items.ROBE)
+	self.client.GoBack()
+	lu.assertEquals(self:Tooltip(), "The last order was already sent.")
+
+	self.client.PickRecipe(Items.BREASTPLATE)
+	self.client.GoBack()
+	self.client.counts[Items.ORE] = 0
+	self.client.Fire("BAG_UPDATE_DELAYED")
+	lu.assertEquals(self:Tooltip(), "You no longer have the chosen reagents.")
+end
+
+function LastRecipe:testTheButtonSaysWhyARecraftIsOff()
+	self:PickOwnChest()
+	self.client.GoBack()
+	self.client.owned.chest.link = client.Link(Items.BREASTPLATE)
+	self.client.Fire("BAG_UPDATE_DELAYED")
+	lu.assertEquals(self:Tooltip(), "The item to recraft is gone or has changed.")
+
+	self:PickOwnChest()
+	self.client.PlaceOrder(OK)
+	self.client.Close()
+	self.client.Open()
+	lu.assertEquals(self:Tooltip(), "The last order was already sent.")
+
+	self:PickOwnChest()
+	self.client.GoBack()
+	self.client.owned.chest = nil
+	self.client.Fire("BAG_UPDATE_DELAYED")
+	lu.assertEquals(self:Tooltip(), "The item to recraft is gone or has changed.")
 end
 
 function LastRecipe:testTheButtonFollowsTheBags()

@@ -67,6 +67,10 @@ function TestWarnings:testPotionsShowNothing()
 	lu.assertEquals(self:Rows(Items.POTION, ALL), "")
 end
 
+function TestWarnings:testProfessionToolsShowNothing()
+	lu.assertEquals(self:Rows(Items.TOOL, ALL), "")
+end
+
 function TestWarnings:testEveryTurnedOffOptionShowsNothing()
 	for _, recipe in ipairs({ Items.ROBE, Items.BREASTPLATE, Items.RING, Items.BELT, Items.CLOAK, Items.TRINKET }) do
 		lu.assertEquals(self:Rows(recipe), "")
@@ -176,6 +180,17 @@ function TestWarnings:testARecraftShowsNothingUntilAnItemIsChosen()
 	self.client.owned.robe = { link = client.Link(Items.ROBE), recipe = Items.ROBE }
 	self.client.PickRecraft("robe")
 	lu.assertEquals(self.client.Rows(), "Intellect | Cloth")
+end
+
+function TestWarnings:testTheRowsGoAwayWithTheItem()
+	lu.assertEquals(self:Rows(Items.ROBE, ALL), "Intellect | Cloth")
+
+	local form = ProfessionsCustomerOrdersFrame.Form
+	form.order.spellID = nil
+	form:UpdateListOrderButton()
+	self.client.RunTimers()
+
+	lu.assertEquals(self.client.Rows(), "")
 end
 
 function TestWarnings:testTheTooltipExplainsTheRow()

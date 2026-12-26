@@ -7,10 +7,28 @@ local NAME = "CraftWarnWindow"
 local WIDTH, HEIGHT = 512, 372
 local MARGIN = 20
 local BOX_WIDTH, BOX_HEIGHT, BOX_GAP = 118, 78, 7
-local COLUMNS = {} -- the left edges of the three columns
+local BOX_TOP = 62
+local COLUMNS = {} -- the left edges of the three boxes and of the columns below them
 for index = 1, 3 do
 	COLUMNS[index] = WIDTH - MARGIN - (4 - index) * BOX_WIDTH - (3 - index) * BOX_GAP
 end
+local CHECKBOX_SIZE = 26
+local CHECKBOX_LEFT = MARGIN - 4 -- because its picture has an empty border
+local EXCEPTIONS_LEFT = 212 -- the options that belong to "Reopen Last Recipe"
+-- How far the middle of each row is below the top of the window.
+local ROWS = {
+	preview = 72,
+	className = 89,
+	uses = 104,
+	headings = 154,
+	primaryStat = 178,
+	armorType = 206,
+	firstLine = 228,
+	embellished = 248,
+	secondLine = 268,
+	reopen = 288,
+	reopenSecond = 314,
+}
 local SMALLEST, LARGEST, SIZE_STEP = 80, 140, 5 -- size of the window in percent
 
 local window
@@ -178,7 +196,7 @@ StaticPopupDialogs["CRAFTWARN_RESET"] = {
 	hideOnEscape = true,
 }
 
---- Adds a text whose middle is `y` below the top of the window.
+--- Adds a text that starts at `x`. As below, `y` is one of ROWS.
 local function AddText(font, x, y, text)
 	local fontString = window:CreateFontString(nil, "ARTWORK", font)
 	fontString:SetPoint("LEFT", window, "TOPLEFT", x, -y)
@@ -186,6 +204,14 @@ local function AddText(font, x, y, text)
 	return fontString
 end
 
+--- Adds a text in the middle of one of the three columns.
+local function AddCenteredText(font, column, y, text)
+	local fontString = window:CreateFontString(nil, "ARTWORK", font)
+	fontString:SetPoint("CENTER", window, "TOPLEFT", COLUMNS[column] + BOX_WIDTH / 2, -y)
+	fontString:SetText(text)
+end
+
+--- Adds a line across the window.
 local function AddLine(y)
 	local line = window:CreateTexture(nil, "ARTWORK")
 	line:SetColorTexture(1, 1, 1, 0.15)
@@ -194,71 +220,89 @@ local function AddLine(y)
 	line:SetPoint("TOPRIGHT", -MARGIN, -y)
 end
 
---- Adds the checkbox of an option. Its middle is `y` below the top of the window. `title` and `text` are its tooltip.
-local function AddCheckbox(key, x, y, label, title, text)
+--- Shows a tooltip while the player points at a checkbox. It can have a second line.
+local function AddTooltip(checkbox, title, text)
+	checkbox:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(title)
+		if text then
+			GameTooltip:AddLine(text, 1, 1, 1, true)
+		end
+		GameTooltip:Show()
+	end)
+	checkbox:HookScript("OnLeave", GameTooltip_Hide)
+end
+
+--- Adds the checkbox of an option.
+local function AddCheckbox(key, x, y)
 	local checkbox = CreateFrame("CheckButton", nil, window, "UICheckButtonTemplate")
-	checkbox:SetSize(26, 26)
+	checkbox:SetSize(CHECKBOX_SIZE, CHECKBOX_SIZE)
 	checkbox:SetPoint("LEFT", window, "TOPLEFT", x, -y)
-	if label then
-		checkbox.Text:SetFontObject("GameFontHighlight")
-		checkbox.Text:SetText(label)
-		checkbox:SetHitRectInsets(0, -checkbox.Text:GetStringWidth() - 4, 0, 0)
-	end
 	checkbox:SetScript("OnClick", function(self)
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 		CW:SetOption(key, self:GetChecked())
 	end)
-	if title then
-		checkbox:HookScript("OnEnter", function(self)
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetText(title)
-			if text then
-				GameTooltip:AddLine(text, 1, 1, 1, true)
-			end
-			GameTooltip:Show()
-		end)
-		checkbox:HookScript("OnLeave", GameTooltip_Hide)
-	end
 	window.checkboxes[key] = checkbox
+	return checkbox
 end
 
-local function AddContents()
-	AddText("GameFontNormal", MARGIN, 72, TEXT.preview)
-	local className = AddText("GameFontHighlightSmall", MARGIN, 89, "")
-	local uses = AddText("GameFontDisableSmall", MARGIN, 104, "")
+--- Adds a checkbox with a text next to it, which can be clicked too.
+local function AddLabeledCheckbox(key, x, y, label)
+	local checkbox = AddCheckbox(key, x, y)
+	checkbox.Text:SetFontObject("GameFontHighlight")
+	checkbox.Text:SetText(label)
+	checkbox:SetHitRectInsets(0, -checkbox.Text:GetStringWidth() - 4, 0, 0)
+	return checkbox
+end
+
+--- Adds a checkbox in one of the three columns. Only its tooltip says what it is for.
+local function AddColumnCheckbox(key, column, y, title)
+	AddTooltip(AddCheckbox(key, COLUMNS[column] + (BOX_WIDTH - CHECKBOX_SIZE) / 2, y), title)
+end
+
+local function AddPreview()
+	AddText("GameFontNormal", MARGIN, ROWS.preview, TEXT.preview)
+	local className = AddText("GameFontHighlightSmall", MARGIN, ROWS.className, "")
+	local uses = AddText("GameFontDisableSmall", MARGIN, ROWS.uses, "")
 	local boxes = {}
-	for index, title in ipairs({ TEXT.wrong, TEXT.right, TEXT.none }) do
-		local box = CreateFrame("Frame", nil, window, "InsetFrameTemplate")
-		box:SetSize(BOX_WIDTH, BOX_HEIGHT)
-		box:SetPoint("TOPLEFT", COLUMNS[index], -62)
-		boxes[index] = box
-		local heading = window:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-		heading:SetPoint("CENTER", window, "TOPLEFT", COLUMNS[index] + BOX_WIDTH / 2, -154)
-		heading:SetText(title)
+	for index, left in ipairs(COLUMNS) do
+		boxes[index] = CreateFrame("Frame", nil, window, "InsetFrameTemplate")
+		boxes[index]:SetSize(BOX_WIDTH, BOX_HEIGHT)
+		boxes[index]:SetPoint("TOPLEFT", left, -BOX_TOP)
 	end
 	window.UpdatePreview = CW.AddPreview(boxes, className, uses)
+end
 
-	local function AddToTable(key, column, y, title)
-		AddCheckbox(key, COLUMNS[column] + (BOX_WIDTH - 26) / 2, y, nil, title)
+--- Adds the options for the stat and the armor type, in the columns below the preview.
+local function AddRowOptions()
+	for column, heading in ipairs({ TEXT.wrong, TEXT.right, TEXT.none }) do
+		AddCenteredText("GameFontNormal", column, ROWS.headings, heading)
 	end
-	AddText("GameFontNormal", MARGIN, 178, TEXT.primaryStat)
-	AddToTable("enableSpecStatWarning", 1, 178, TEXT.wrongStat)
-	AddToTable("enableSpecStatMatch", 2, 178, TEXT.rightStat)
-	AddToTable("enableNoPrimaryStatInfo", 3, 178, TEXT.noStatOrArmor)
-	local nothing = window:CreateFontString(nil, "ARTWORK", "GameFontDisable")
-	nothing:SetPoint("CENTER", window, "TOPLEFT", COLUMNS[3] + BOX_WIDTH / 2, -206)
-	nothing:SetText("-") -- the option above is for both
-	AddText("GameFontNormal", MARGIN, 206, TEXT.armorType)
-	AddToTable("enableArmorTypeWarning", 1, 206, TEXT.wrongArmor)
-	AddToTable("enableArmorTypeMatch", 2, 206, TEXT.rightArmor)
 
-	AddLine(228)
-	AddCheckbox("enableEmbellishmentInfo", MARGIN - 4, 248, TEXT.embellished, TEXT.embellished, TEXT.embellishedTooltip)
-	AddLine(268)
-	AddCheckbox("autoOpenLastRecipe", MARGIN - 4, 288, TEXT.reopen, TEXT.reopen, TEXT.reopenTooltip)
-	AddCheckbox("forgetOnBack", 212, 288, TEXT.notAfterBack)
-	AddCheckbox("forgetOnPlace", 212, 314, TEXT.notAfterPlacing)
+	AddText("GameFontNormal", MARGIN, ROWS.primaryStat, TEXT.primaryStat)
+	AddColumnCheckbox("enableSpecStatWarning", 1, ROWS.primaryStat, TEXT.wrongStat)
+	AddColumnCheckbox("enableSpecStatMatch", 2, ROWS.primaryStat, TEXT.rightStat)
+	AddColumnCheckbox("enableNoPrimaryStatInfo", 3, ROWS.primaryStat, TEXT.noStatOrArmor)
 
+	AddText("GameFontNormal", MARGIN, ROWS.armorType, TEXT.armorType)
+	AddColumnCheckbox("enableArmorTypeWarning", 1, ROWS.armorType, TEXT.wrongArmor)
+	AddColumnCheckbox("enableArmorTypeMatch", 2, ROWS.armorType, TEXT.rightArmor)
+	AddCenteredText("GameFontDisable", 3, ROWS.armorType, "-") -- the option above is for both
+end
+
+local function AddOtherOptions()
+	AddLine(ROWS.firstLine)
+	local embellished = AddLabeledCheckbox("enableEmbellishmentInfo", CHECKBOX_LEFT, ROWS.embellished, TEXT.embellished)
+	AddTooltip(embellished, TEXT.embellished, TEXT.embellishedTooltip)
+
+	AddLine(ROWS.secondLine)
+	local reopen = AddLabeledCheckbox("autoOpenLastRecipe", CHECKBOX_LEFT, ROWS.reopen, TEXT.reopen)
+	AddTooltip(reopen, TEXT.reopen, TEXT.reopenTooltip)
+	AddLabeledCheckbox("forgetOnBack", EXCEPTIONS_LEFT, ROWS.reopen, TEXT.notAfterBack)
+	AddLabeledCheckbox("forgetOnPlace", EXCEPTIONS_LEFT, ROWS.reopenSecond, TEXT.notAfterPlacing)
+end
+
+local function AddResetButton()
 	local reset = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
 	reset:SetSize(110, 22)
 	reset:SetPoint("BOTTOMRIGHT", -MARGIN, 14)
@@ -302,7 +346,10 @@ local function CreateWindow()
 	table.insert(UISpecialFrames, NAME) -- lets Escape close the window
 	MakeMovable()
 	AddGear()
-	AddContents()
+	AddPreview()
+	AddRowOptions()
+	AddOtherOptions()
+	AddResetButton()
 
 	window:HookScript("OnShow", function(self)
 		PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)

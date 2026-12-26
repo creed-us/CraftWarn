@@ -10,7 +10,7 @@ local MARGIN = 9
 local function GetExamples()
 	local types = Enum.ItemArmorSubclass
 	local stat, armor = CW.GetPlayerStat(), CW.GetPlayerArmor()
-	local wrongStat = stat == 4 and 1 or 4
+	local wrongStat = stat == LE_UNIT_STAT_INTELLECT and LE_UNIT_STAT_STRENGTH or LE_UNIT_STAT_INTELLECT
 	local wrongArmor = armor == types.Cloth and types.Plate or types.Cloth
 	return {
 		{ name = TEXT.chest:format(CW.GetArmorName(wrongArmor)), item = { stats = { wrongStat }, armor = wrongArmor } },
@@ -32,16 +32,11 @@ local function FillBox(box)
 	local ShowRows = CW.NewRows(holder)
 
 	return function(example, isEmbellished)
-		local rows = {}
-		for _, row in ipairs({
-			CW.BuildStatRow(example.item) or false,
-			CW.BuildArmorRow(example.item) or false,
-			isEmbellished and CW.BuildEmbellishedRow(0, 0, true, false) or false,
-		}) do
-			if row then
-				rows[#rows + 1] = row
-			end
+		local embellishedRow
+		if isEmbellished and CW.db.enableEmbellishmentInfo then
+			embellishedRow = CW.BuildEmbellishedRow(0, 0, false)
 		end
+		local rows = CW.CollectRows(CW.BuildStatRow(example.item), CW.BuildArmorRow(example.item), embellishedRow)
 		name:SetText(example.name)
 		nothing:SetShown(#rows == 0)
 		ShowRows(rows)

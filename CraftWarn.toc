@@ -12,6 +12,7 @@ Locales\enUS.lua
 Core\Settings.lua
 
 Items\ItemAnalysis.lua
+Items\EmbellishedItems.lua
 Items\Embellishment.lua
 Items\EmbellishmentWarning.lua
 
