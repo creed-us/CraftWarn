@@ -18,7 +18,7 @@ end
 --- Opens a recipe with some options. All others about stats and armor are off.
 function TestWarnings:Rows(recipe, options)
 	if not CraftWarn then
-		local none = { enableSpecStatWarning = false, enableArmorTypeWarning = false }
+		local none = { enableSpecStatWarning = false, enableArmorTypeWarning = false, enableWeaponTypeWarning = false }
 		CraftWarnDB = {}
 		for key, value in pairs(none) do
 			CraftWarnDB[key] = value
@@ -67,12 +67,107 @@ function TestWarnings:testPotionsShowNothing()
 	lu.assertEquals(self:Rows(Items.POTION, ALL), "")
 end
 
+--- Changes what the game says about the type of an item. `isUsable` is nil while it doesn't know yet.
+function TestWarnings:SetType(itemID, name, isUsable)
+	self.client.items[itemID].tooltip =
+		{ "Name", { type = 21, leftText = "Two-Hand", rightText = name, isValidItemType = isUsable } }
+end
+
+local WEAPON = { "enableWeaponTypeWarning" }
+
+function TestWarnings:testWeaponsThatTheClassCannotUse()
+	self:SetType(Items.STAFF, "Staff", false)
+	lu.assertEquals(self:Rows(Items.STAFF, WEAPON), "Staff")
+
+	CraftWarn:SetOption("enableSpecStatWarning", true)
+	self.client.RunTimers()
+	lu.assertEquals(self.client.Rows(), "Agility/Intellect | Staff")
+end
+
+function TestWarnings:testWeaponsThatTheClassCanUse()
+	self:SetType(Items.STAFF, "Staff", true)
+
+	lu.assertEquals(self:Rows(Items.STAFF, WEAPON), "")
+end
+
+function TestWarnings:testWeaponsThatTheClassCannotHold()
+	-- A Priest can use maces, but not with two hands.
+	local line =
+		{ type = 21, leftText = "Two-Hand", rightText = "Mace", isValidItemType = true, isValidInvSlot = false }
+	self.client.items[Items.STAFF].tooltip = { line }
+	lu.assertEquals(self:Rows(Items.STAFF, WEAPON), "Two-Hand Mace")
+
+	line.isValidItemType = false
+	lu.assertEquals(self:Rows(Items.STAFF), "Mace")
+
+	line.isValidItemType, line.isValidInvSlot = true, true
+	lu.assertEquals(self:Rows(Items.STAFF), "")
+
+	line.isValidInvSlot = nil
+	lu.assertEquals(self:Rows(Items.STAFF), "")
+
+	line.isValidInvSlot, line.rightText = false, nil
+	lu.assertEquals(self:Rows(Items.STAFF), "Two-Hand")
+end
+
+function TestWarnings:testOtherLinesDoNotSayTheWeaponType()
+	self.client.items[Items.STAFF].tooltip =
+		{ { type = 0, leftText = "", rightText = "Other", isValidItemType = false, isValidInvSlot = false } }
+
+	lu.assertEquals(self:Rows(Items.STAFF, WEAPON), "")
+end
+
+function TestWarnings:testItemsWithAStatNeedNoTooltip()
+	lu.assertEquals(self:Rows(Items.CLOAK, NONE), "Back")
+	lu.assertEquals(self.client.tooltips, 0)
+end
+
+function TestWarnings:testOnlyWeaponsHaveAWeaponType()
+	self:SetType(Items.SHIELD, "Shield", false)
+
+	lu.assertEquals(self:Rows(Items.SHIELD, WEAPON), "")
+	lu.assertEquals(self.client.tooltips, 0)
+end
+
+function TestWarnings:testWeaponsWhoseTypeIsStillLoading()
+	self:SetType(Items.STAFF, "Staff", nil)
+	lu.assertEquals(self:Rows(Items.STAFF, WEAPON), "")
+
+	self:SetType(Items.STAFF, "Staff", false)
+	self.client.Fire("TOOLTIP_DATA_UPDATE", self.client.tooltips)
+	self.client.RunTimers()
+	lu.assertEquals(self.client.Rows(), "Staff")
+
+	self:SetType(Items.STAFF, nil, false)
+	self.client.Fire("TOOLTIP_DATA_UPDATE", self.client.tooltips)
+	self.client.RunTimers()
+	lu.assertEquals(self.client.Rows(), "")
+end
+
+function TestWarnings:testTheWeaponTypeIsOnByDefault()
+	self:SetType(Items.STAFF, "Staff", false)
+	CraftWarnDB = { enableSpecStatWarning = false } -- from an older version
+	self.client.LogIn()
+	self.client.LoadOrders()
+	self.client.Open()
+
+	lu.assertEquals(self:Rows(Items.STAFF), "Staff")
+end
+
 function TestWarnings:testProfessionToolsShowNothing()
 	lu.assertEquals(self:Rows(Items.TOOL, ALL), "")
 end
 
 function TestWarnings:testEveryTurnedOffOptionShowsNothing()
-	for _, recipe in ipairs({ Items.ROBE, Items.BREASTPLATE, Items.RING, Items.BELT, Items.CLOAK, Items.TRINKET }) do
+	for _, recipe in ipairs({
+		Items.ROBE,
+		Items.BREASTPLATE,
+		Items.RING,
+		Items.BELT,
+		Items.CLOAK,
+		Items.TRINKET,
+		Items.STAFF,
+	}) do
 		lu.assertEquals(self:Rows(recipe), "")
 	end
 	lu.assertEquals(self.client.tooltips, 0)

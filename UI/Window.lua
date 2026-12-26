@@ -4,7 +4,7 @@ local CW = CraftWarn
 
 local TEXT = CW.OPTIONS_TEXT
 local NAME = "CraftWarnWindow"
-local WIDTH, HEIGHT = 512, 372
+local WIDTH, HEIGHT = 512, 400
 local MARGIN = 20
 local BOX_WIDTH, BOX_HEIGHT, BOX_GAP = 118, 78, 7
 local BOX_TOP = 62
@@ -23,11 +23,12 @@ local ROWS = {
 	headings = 154,
 	primaryStat = 178,
 	armorType = 206,
-	firstLine = 228,
-	embellished = 248,
-	secondLine = 268,
-	reopen = 288,
-	reopenSecond = 314,
+	weaponType = 234,
+	firstLine = 256,
+	embellished = 276,
+	secondLine = 296,
+	reopen = 316,
+	reopenSecond = 342,
 }
 local SMALLEST, LARGEST, SIZE_STEP = 80, 140, 5 -- size of the window in percent
 
@@ -273,7 +274,7 @@ local function AddPreview()
 	window.UpdatePreview = CW.AddPreview(boxes, className, uses)
 end
 
---- Adds the options for the stat and the armor type, in the columns below the preview.
+--- Adds the options for the stat, armor type and weapon type, in the columns below the preview.
 local function AddRowOptions()
 	for column, heading in ipairs({ TEXT.wrong, TEXT.right, TEXT.none }) do
 		AddCenteredText("GameFontNormal", column, ROWS.headings, heading)
@@ -288,6 +289,11 @@ local function AddRowOptions()
 	AddColumnCheckbox("enableArmorTypeWarning", 1, ROWS.armorType, TEXT.wrongArmor)
 	AddColumnCheckbox("enableArmorTypeMatch", 2, ROWS.armorType, TEXT.rightArmor)
 	AddCenteredText("GameFontDisable", 3, ROWS.armorType, "-") -- the option above is for both
+
+	AddText("GameFontNormal", MARGIN, ROWS.weaponType, TEXT.weaponType)
+	AddColumnCheckbox("enableWeaponTypeWarning", 1, ROWS.weaponType, TEXT.unusableWeapon)
+	AddCenteredText("GameFontDisable", 2, ROWS.weaponType, "-")
+	AddCenteredText("GameFontDisable", 3, ROWS.weaponType, "-")
 end
 
 local function AddOtherOptions()

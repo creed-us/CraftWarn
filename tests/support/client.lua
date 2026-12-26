@@ -237,7 +237,7 @@ local function AddPlayer(client)
 	Enum = {
 		ItemClass = { Weapon = 2, Armor = 4, Profession = 19 },
 		ItemArmorSubclass = { Generic = 0, Cloth = 1, Leather = 2, Mail = 3, Plate = 4, Cosmetic = 5, Shield = 6 },
-		TooltipDataLineType = { FlavorText = 37 },
+		TooltipDataLineType = { EquipSlot = 21, FlavorText = 37 },
 		CraftingOrderResult = { Ok = 0, Aborted = 1 },
 	}
 

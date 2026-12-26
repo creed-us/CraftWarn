@@ -22,6 +22,7 @@ function TestSettings:testStartWithTheDefaults()
 		enableNoPrimaryStatInfo = false,
 		enableArmorTypeWarning = true,
 		enableArmorTypeMatch = false,
+		enableWeaponTypeWarning = true,
 		enableEmbellishmentInfo = true,
 		autoOpenLastRecipe = true,
 		forgetOnBack = false,

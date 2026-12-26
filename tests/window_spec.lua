@@ -100,7 +100,7 @@ function TestWindow:testEveryOptionCanBeChanged()
 			lu.assertEquals(checkbox:GetChecked(), before)
 		end
 	end
-	lu.assertEquals(#seen, 9)
+	lu.assertEquals(#seen, 10)
 end
 
 function TestWindow:testEveryCheckboxHasATextOrATooltip()

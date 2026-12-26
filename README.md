@@ -6,11 +6,11 @@ CraftWarn helps you place crafting orders. It warns you when an item doesn't sui
 
 ## Features
 
-- Warns you on the order form if an item has the wrong primary stat for your spec, or the wrong armor type for your class.
+- Warns you on the order form if an item's primary stat doesn't suit your spec, its armor type doesn't suit your class, or your class can't use the weapon.
 - Counts your embellished items: how many you would have equipped with the new one, and how many are in your bags.
 - Reopens your last recipe with your reagents, commission and note.
 - A button next to the search bar goes back to the last recipe at any time.
-- Optionally confirms that the stat and armor type are right, or shows that an item has none.
+- Optionally confirms that the stat and armor type are suitable, or shows that an item has none.
 
 Point at a warning to see what it means.
 
@@ -41,9 +41,9 @@ You can also turn it off after going back or after placing an order.
 
 The item has no primary stat of its own, but an effect gives one. Many trinkets are like that. Read the tooltip to see if the effect suits your spec.
 
-### Why is there no warning for weapons of the wrong type?
+### Which weapons does CraftWarn warn about?
 
-CraftWarn only compares the primary stat of weapons, not whether you can use them.
+Weapons that your class can't use at all, and weapons with a primary stat that doesn't suit your spec. It doesn't know which of the usable weapon types is best for your spec.
 
 ## License
 

@@ -2,7 +2,7 @@ local CW = CraftWarn
 
 --- Draws the rows. The order form and the preview in the options use the same ones.
 
-local ROWS = 3
+local ROWS = 3 -- an item has an armor type or a weapon type, but never both
 local ICON_SIZE, ICON_GAP, SPACING = 15, 2, 3
 
 local function OnRowEnter(row)

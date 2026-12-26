@@ -8,6 +8,7 @@ CW.DEFAULTS = {
 	enableNoPrimaryStatInfo = false, -- also for items without an armor type
 	enableArmorTypeWarning = true,
 	enableArmorTypeMatch = false,
+	enableWeaponTypeWarning = true,
 	enableEmbellishmentInfo = true,
 	autoOpenLastRecipe = true,
 	forgetOnBack = false,

@@ -76,7 +76,14 @@ local function Update(form)
 	if not item.stats then
 		RequestItem(itemLink)
 	end
-	ShowRows(CW.CollectRows(CW.BuildStatRow(item), CW.BuildArmorRow(item), BuildEmbellishedRow(form, itemLink)))
+	ShowRows(
+		CW.CollectRows(
+			CW.BuildStatRow(item),
+			CW.BuildArmorRow(item),
+			CW.BuildWeaponRow(item),
+			BuildEmbellishedRow(form, itemLink)
+		)
+	)
 end
 
 --- Updates the rows in the next frame. The form often changes several times in a row.
