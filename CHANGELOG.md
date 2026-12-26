@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.0.0
 
 - New options window with a preview for your character. Type `/cwarn` to open it. The commands for single options are gone.
 - Your last recipe now reopens with your reagents, commission and note.
